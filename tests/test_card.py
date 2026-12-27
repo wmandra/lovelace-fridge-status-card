@@ -185,6 +185,9 @@ EVALUATE = """async()=>{
   out.ed_item_fields=names(m.form('cooling').schema.find(s=>s.name==='rapid_fridge').schema);
   out.ed_name_selector=m.form('cooling').schema.find(s=>s.name==='rapid_fridge').schema.find(s=>s.name==='name');
   out.ed_show_data=['compartments','flex_zone'].map(g=>m.form(g).data._show);
+  out.ed_sections=Object.fromEntries(['compartments','flex_zone','setpoints','filter','quiet_hours','cooling','features','sound','alerts'].map(g=>{const f=m.form(g);return [g,f.schema.filter(i=>i.type==='expandable').every(i=>f.data[i.name]&&typeof f.data[i.name]==='object')]}));
+  out.ed_sections_set=(()=>{const x=mkEd({prefix:P,cooling:{rapid_fridge:'switch.q'}});return [x.form('cooling').data.rapid_fridge,x.form('cooling').data.defrost_delay]})();
+  out.ed_labels=(()=>{const f=m.form('quiet_hours');const sw=f.schema.find(i=>i.name==='switch');const st=m.form('filter').schema.find(i=>i.name==='status');return [f.computeLabel(sw),f.computeLabel(sw.schema[1]),m.form('filter').computeLabel(st),m.form('cooling').computeLabel({name:'_show'}),m.form('general').computeLabel({name:'disable_tap_actions'})]})();
   change(m.ed,'general',{prefix:' my_fridge ',background:false,disable_tap_actions:true}); out.ed_general_change=m.got.at(-1);
   change(m.ed,'general',{prefix:'',background:true,disable_tap_actions:false}); out.ed_general_clear=m.got.at(-1);
   m=mkEd({prefix:P}); change(m.ed,'flex_zone',{_show:true}); out.ed_show_on=m.got.at(-1);
@@ -352,6 +355,9 @@ async def main():
     )
     t("editor: every item has entity, name and icon", o["ed_item_fields"], ["entity", "name", "icon"])
     t("editor: name uses Home Assistant's name selector", o["ed_name_selector"], {"name": "name", "selector": {"entity_name": {}}, "context": {"entity": "entity"}})
+    t("editor: every expandable section has data, even when unset (Home Assistant's form fails otherwise)", o["ed_sections"], {g: True for g in ["compartments", "flex_zone", "setpoints", "filter", "quiet_hours", "cooling", "features", "sound", "alerts"]})
+    t("editor: a set item shows its entity, the others are empty", o["ed_sections_set"], [{"entity": "switch.q"}, {}])
+    t("editor: section titles are not replaced by field labels", o["ed_labels"], ["Nighttime quiet mode", "Name", "Filter status", "Show this group", "Disable tap actions"])
     t("editor: show switch follows the show list", o["ed_show_data"], [True, False])
     t("editor: general changes, prefix trimmed", o["ed_general_change"], {"prefix": "my_fridge", "background": False, "disable_tap_actions": True})
     t("editor: general defaults are not written", o["ed_general_clear"], {})

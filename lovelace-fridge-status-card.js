@@ -634,6 +634,18 @@ function clean(value) {
   return value;
 }
 
+// Home Assistant's form throws when a named expandable section has no data,
+// so every one gets an object, empty when the item is not set.
+function withSections(schema, data) {
+  const out = { ...data };
+  for (const item of schema) {
+    if (item.type === "expandable" && item.name && (!out[item.name] || typeof out[item.name] !== "object")) {
+      out[item.name] = {};
+    }
+  }
+  return out;
+}
+
 function itemFields(domain, extra = []) {
   return [
     { name: "entity", selector: { entity: { domain } } },
@@ -736,7 +748,10 @@ class FridgeStatusCardEditor extends HTMLElement {
       pane.className = "pane";
       pane.dataset.pane = id;
       const form = document.createElement("ha-form");
-      form.computeLabel = (s) => EDITOR_LABELS[s.name] || s.title || String(s.name).replace(/_/g, " ").replace(/^\w/, (m) => m.toUpperCase());
+      form.computeLabel = (s) =>
+        s.type === "expandable" && s.title
+          ? s.title
+          : EDITOR_LABELS[s.name] || String(s.name).replace(/_/g, " ").replace(/^\w/, (m) => m.toUpperCase());
       form.computeHelper = (s) => EDITOR_HELP[s.name];
       form.schema =
         id === "general"
@@ -787,7 +802,7 @@ class FridgeStatusCardEditor extends HTMLElement {
       const form = this._forms[g];
       form.hass = this._hass;
       const data = g === "ice" ? { status_label: groupConfig(this._config, "ice").status_label ?? "" } : this._normalised(g);
-      form.data = { ...data, _show: shown.includes(g) };
+      form.data = withSections(form.schema, { ...data, _show: shown.includes(g) });
       this.querySelector(`.tab[data-tab="${g}"]`).classList.toggle("on", shown.includes(g));
     }
     if (this._iceList) this._renderIce();
