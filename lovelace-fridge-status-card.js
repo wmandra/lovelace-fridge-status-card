@@ -18,7 +18,7 @@
 //     align: left                       # left | center | right
 //     fridge: { entity: sensor.x, door: binary_sensor.y, name: Fridge, icon: mdi:fridge }
 //
-// See the README for every option.
+// Any item can be hidden with `show: false`. See the README for every option.
 
 const GROUPS = [
   "compartments",
@@ -213,6 +213,7 @@ class FridgeStatusCard extends HTMLElement {
   // prefix. An item found from the prefix that does not exist is left out.
   _resolve(raw, def) {
     const cfg = asItem(raw);
+    if (cfg.show === false) return null;
     const explicit = typeof cfg.entity === "string" && cfg.entity !== "";
     const id = explicit ? cfg.entity : this._derive(def);
     if (!id) return null;
@@ -227,6 +228,7 @@ class FridgeStatusCard extends HTMLElement {
   // The door sensor next to a temperature.
   _door(group, key) {
     const parent = asItem(groupConfig(this._config, group)[key]);
+    if (parent.show_door === false) return null;
     const def = CATALOG[group][key].door;
     return this._resolve({ entity: parent.door }, def);
   }
@@ -239,7 +241,7 @@ class FridgeStatusCard extends HTMLElement {
         .map((raw) => {
           const cfg = asItem(raw);
           const sw = cfg.switch;
-          if (typeof sw !== "string" || !sw) return null;
+          if (cfg.show === false || typeof sw !== "string" || !sw) return null;
           return { cfg, switch: sw, status: typeof cfg.status === "string" ? cfg.status : "" };
         })
         .filter(Boolean);
@@ -604,6 +606,8 @@ const EDITOR_LABELS = {
   open_text: "Door open text",
   closed_text: "Door closed text",
   status_label: "Status label",
+  show: "Show",
+  show_door: "Show the door line",
   entity: "Entity",
   door: "Door sensor",
   name: "Name",
@@ -648,6 +652,7 @@ function withSections(schema, data) {
 
 function itemFields(domain, extra = []) {
   return [
+    { name: "show", selector: { boolean: {} } },
     { name: "entity", selector: { entity: { domain } } },
     ...extra,
     { name: "name", selector: { entity_name: {} }, context: { entity: "entity" } },
@@ -663,7 +668,10 @@ function groupSchema(group) {
       name: key,
       title,
       schema: [
-        ...itemFields("sensor", [{ name: "door", selector: { entity: { domain: "binary_sensor" } } }]),
+        ...itemFields("sensor", [
+          { name: "show_door", selector: { boolean: {} } },
+          { name: "door", selector: { entity: { domain: "binary_sensor" } } },
+        ]),
         { name: "align", selector: { select: { mode: "dropdown", options: ALIGNS.map((v) => ({ value: v, label: v })) } } },
       ],
     });
@@ -802,7 +810,12 @@ class FridgeStatusCardEditor extends HTMLElement {
       const form = this._forms[g];
       form.hass = this._hass;
       const data = g === "ice" ? { status_label: groupConfig(this._config, "ice").status_label ?? "" } : this._normalised(g);
-      form.data = withSections(form.schema, { ...data, _show: shown.includes(g) });
+      const filled = withSections(form.schema, { ...data, _show: shown.includes(g) });
+      for (const key of Object.keys(CATALOG[g] || {})) {
+        filled[key] = { ...filled[key], show: filled[key].show !== false };
+        if (g === "compartments") filled[key].show_door = filled[key].show_door !== false;
+      }
+      form.data = filled;
       this.querySelector(`.tab[data-tab="${g}"]`).classList.toggle("on", shown.includes(g));
     }
     if (this._iceList) this._renderIce();
@@ -844,6 +857,13 @@ class FridgeStatusCardEditor extends HTMLElement {
       if (Object.keys(next).length) config.ice = next;
       else delete config.ice;
     } else {
+      for (const key of Object.keys(CATALOG[group])) {
+        if (rest[key]) {
+          rest[key] = { ...rest[key] };
+          if (rest[key].show === true) delete rest[key].show;
+          if (rest[key].show_door === true) delete rest[key].show_door;
+        }
+      }
       const cleaned = clean(rest);
       if (Object.keys(cleaned).length) config[group] = cleaned;
       else delete config[group];
@@ -882,16 +902,19 @@ class FridgeStatusCardEditor extends HTMLElement {
       form.hass = this._hass;
       form.computeLabel = (s) => EDITOR_LABELS[s.name] || s.name;
       form.schema = [
+        { name: "show", selector: { boolean: {} } },
         { name: "switch", selector: { entity: { domain: "switch" } } },
         { name: "status", selector: { entity: { domain: "sensor" } } },
         { name: "name", selector: { entity_name: {} }, context: { entity: "switch" } },
         { name: "icon", selector: { icon: {} } },
       ];
-      form.data = item;
+      form.data = { ...item, show: item.show !== false };
       form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const next = items.slice();
-        next[i] = ev.detail.value;
+        const value = { ...ev.detail.value };
+        if (value.show === true) delete value.show;
+        next[i] = value;
         this._setIceItems(next);
       });
       list.appendChild(form);

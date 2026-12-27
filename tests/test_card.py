@@ -142,6 +142,17 @@ EVALUATE = """async()=>{
   out.ice_empty_list=qa(mk({prefix:P,ice:{items:[]}}),'[data-g=ice] .row').length;
   out.ice_unrelated=(()=>{const st={...base,['switch.'+P+'_cooler_enabled']:S('on')};return qa(mk({prefix:P},st),'[data-g=ice] .row').length})();
 
+  // hiding items
+  out.hide_reset=[qa(mk({prefix:P,show:['filter'],filter:{reset:{show:false}}}),'.btn').length,qa(mk({prefix:P,show:['filter']}),'.btn').length];
+  out.hide_reset_row=(()=>{const x=mk({prefix:P,show:['filter'],filter:{status:{show:false},reset:{show:false}}});return [qa(x,'.row').length,qa(x,'.bar').length]})();
+  out.hide_cooling=qa(mk({prefix:P,show:['cooling'],cooling:{rapid_fridge:{show:false},defrost_delay:{show:false}}}),'.row .lbl').map(x=>x.textContent.trim());
+  out.hide_all_items=qa(mk({prefix:P,show:['setpoints'],setpoints:{fridge:{show:false},freezer:{show:false}}}),'.sec').length;
+  out.hide_tile=qa(mk({prefix:P,compartments:{freezer:{show:false}}}),'.tile').map(t=>t.querySelector('.thead span').textContent);
+  out.hide_door=qa(mk({prefix:P,compartments:{fridge:{show_door:false}}}),'.tile').map(t=>!!t.querySelector('.door'));
+  out.show_true=qa(mk({prefix:P,show:['setpoints'],setpoints:{fridge:{show:true}}}),'.vc').length;
+  out.hide_ice=qa(mk({prefix:P,ice:{items:[{switch:'switch.'+P+'_cubed_ice_enabled',status:'sensor.'+P+'_cubed_ice_making_status',show:false},{switch:'switch.'+P+'_ice_bites_enabled',status:'sensor.'+P+'_ice_bites_making_status'}]}}),'[data-g=ice] .lbl').map(x=>x.textContent.trim());
+  out.hide_not_collected=(()=>{const x=mk({prefix:P,show:['cooling'],cooling:{rapid_fridge:{show:false}}});return x._collect().length})();
+
   // taps off, background
   e=mk({prefix:P,show:['compartments','filter','ice'],disable_tap_actions:true});
   out.taps_off={more:qa(e,'[data-more]').length,toggles:qa(e,'[data-toggle]').length,press:qa(e,'[data-press]').length,btn_disabled:q(e,'.btn').disabled,aria:qa(e,'.sw').map(s=>s.getAttribute('aria-disabled'))};
@@ -181,7 +192,7 @@ EVALUATE = """async()=>{
   out.ed_general=m.form('general').data;
   out.ed_general_schema=names(m.form('general').schema);
   out.ed_comp_schema=names(m.form('compartments').schema);
-  out.ed_schemas=Object.fromEntries(['flex_zone','setpoints','filter','ice','quiet_hours','cooling','features','sound','alerts'].map(g=>[g,names(m.form(g).schema).filter(x=>!['entity','name','icon'].includes(x))]));
+  out.ed_schemas=Object.fromEntries(['flex_zone','setpoints','filter','ice','quiet_hours','cooling','features','sound','alerts'].map(g=>[g,names(m.form(g).schema).filter(x=>!['entity','name','icon','show'].includes(x))]));
   out.ed_item_fields=names(m.form('cooling').schema.find(s=>s.name==='rapid_fridge').schema);
   out.ed_name_selector=m.form('cooling').schema.find(s=>s.name==='rapid_fridge').schema.find(s=>s.name==='name');
   out.ed_show_data=['compartments','flex_zone'].map(g=>m.form(g).data._show);
@@ -197,6 +208,15 @@ EVALUATE = """async()=>{
   change(m.ed,'sound',{_show:false,mode:{entity:''}}); out.ed_empty_removed=m.got.at(-1);
   m=mkEd({prefix:P,compartments:{align:'center',fridge:{name:'A'}}}); change(m.ed,'compartments',{_show:true,align:'center',fridge:{name:'A'}}); out.ed_no_change=m.got.length;
   m=mkEd({prefix:P,tap_action:1,compartments:{align:'center'}}); change(m.ed,'filter',{_show:false,usage:{name:'W'}}); out.ed_keeps=m.got.at(-1);
+  m=mkEd({prefix:P,cooling:{rapid_fridge:{show:false}},compartments:{fridge:{show_door:false}}});
+  out.ed_show_defaults=[m.form('cooling').data.rapid_fridge.show,m.form('cooling').data.defrost_delay.show,m.form('compartments').data.fridge.show_door,m.form('compartments').data.freezer.show_door,m.form('compartments').data.fridge.show];
+  change(m.ed,'cooling',{_show:false,rapid_fridge:{show:true},defrost_delay:{show:false}}); out.ed_show_written=m.got.at(-1).cooling;
+  change(m.ed,'compartments',{_show:true,fridge:{show:true,show_door:true},freezer:{show:false,show_door:false}}); out.ed_door_written=m.got.at(-1).compartments;
+  m=mkEd({prefix:P,ice:{items:[{switch:'switch.a',show:false}]}}); out.ed_ice_show=m.ed.querySelector('.icelist ha-form').data;
+  m.ed.querySelector('.icelist ha-form').dispatchEvent(new CustomEvent('value-changed',{detail:{value:{switch:'switch.a',show:true}}})); out.ed_ice_show_dropped=m.got.at(-1).ice.items;
+  m.ed.querySelector('.icelist ha-form').dispatchEvent(new CustomEvent('value-changed',{detail:{value:{switch:'switch.a',show:false}}})); out.ed_ice_show_off=m.got.at(-1).ice.items;
+  out.ed_ice_show_default=mkEd({prefix:P,ice:{items:[{switch:'switch.b'}]}}).ed.querySelector('.icelist ha-form').data;
+  out.ed_ice_form_fields=m.ed.querySelector('.icelist ha-form').schema.map(i=>i.name);
   m=mkEd({prefix:P}); change(m.ed,'ice',{_show:true,status_label:'Now'}); out.ed_ice_label=m.got.at(-1);
   change(m.ed,'ice',{_show:true,status_label:''}); out.ed_ice_label_clear=m.got.at(-1);
   m=mkEd({prefix:P,ice:[{switch:'switch.a',status:'sensor.a'}]}); out.ed_ice_forms=m.ed.querySelectorAll('.icelist ha-form').length; change(m.ed,'ice',{_show:true,status_label:'Q'}); out.ed_ice_array_to_object=m.got.at(-1).ice;
@@ -301,6 +321,15 @@ async def main():
     t("an ice maker without a status has no second line", o["ice_no_status"], 0)
     t("an empty ice list shows none", o["ice_empty_list"], 0)
     t("an _enabled switch without a making status is not an ice maker", o["ice_unrelated"], 2)
+    t("show: false hides the reset button, other items stay", o["hide_reset"], [0, 1])
+    t("hiding the status and the reset leaves just the usage", o["hide_reset_row"], [1, 1])
+    t("show: false hides single items in a group", o["hide_cooling"], ["Rapid freezing", "AI energy mode"])
+    t("a group with every item hidden is not drawn", o["hide_all_items"], 0)
+    t("show: false hides a tile", o["hide_tile"], ["Refrigerator"])
+    t("show_door: false hides the door line of one tile", o["hide_door"], [False, True])
+    t("show: true changes nothing", o["show_true"], 2)
+    t("show: false hides an ice maker in a list", o["hide_ice"], ["Ice Bites"])
+    t("a hidden item is not read", o["hide_not_collected"], 3)
     t(
         "tap actions off: nothing tappable, nothing fires",
         o["taps_off"],
@@ -336,7 +365,7 @@ async def main():
     t(
         "editor: compartments fields",
         o["ed_comp_schema"],
-        ["_show", "align", "open_text", "closed_text", "fridge", "entity", "door", "name", "icon", "align", "freezer", "entity", "door", "name", "icon", "align"],
+        ["_show", "align", "open_text", "closed_text", "fridge", "show", "entity", "show_door", "door", "name", "icon", "align", "freezer", "show", "entity", "show_door", "door", "name", "icon", "align"],
     )
     t(
         "editor: every group lists its items",
@@ -353,21 +382,29 @@ async def main():
             "alerts": ["_show", "alarm_code", "defrost_active", "firmware_update"],
         },
     )
-    t("editor: every item has entity, name and icon", o["ed_item_fields"], ["entity", "name", "icon"])
+    t("editor: every item has show, entity, name and icon", o["ed_item_fields"], ["show", "entity", "name", "icon"])
     t("editor: name uses Home Assistant's name selector", o["ed_name_selector"], {"name": "name", "selector": {"entity_name": {}}, "context": {"entity": "entity"}})
     t("editor: every expandable section has data, even when unset (Home Assistant's form fails otherwise)", o["ed_sections"], {g: True for g in ["compartments", "flex_zone", "setpoints", "filter", "quiet_hours", "cooling", "features", "sound", "alerts"]})
-    t("editor: a set item shows its entity, the others are empty", o["ed_sections_set"], [{"entity": "switch.q"}, {}])
-    t("editor: section titles are not replaced by field labels", o["ed_labels"], ["Nighttime quiet mode", "Name", "Filter status", "Show this group", "Disable tap actions"])
+    t("editor: a set item shows its entity, the others are empty", o["ed_sections_set"], [{"entity": "switch.q", "show": True}, {"show": True}])
+    t("editor: section titles are not replaced by field labels", o["ed_labels"], ["Nighttime quiet mode", "Entity", "Filter status", "Show this group", "Disable tap actions"])
     t("editor: show switch follows the show list", o["ed_show_data"], [True, False])
     t("editor: general changes, prefix trimmed", o["ed_general_change"], {"prefix": "my_fridge", "background": False, "disable_tap_actions": True})
     t("editor: general defaults are not written", o["ed_general_clear"], {})
     t("editor: show switch adds the group", o["ed_show_on"], {"prefix": "kitchen_refrigerator", "show": ["compartments", "filter", "ice", "flex_zone"]})
     t("editor: show switch removes the group", o["ed_show_off"], ["filter", "ice"])
     t("editor: item values written, empty ones dropped", o["ed_item"], {"prefix": "kitchen_refrigerator", "cooling": {"rapid_fridge": {"entity": "switch.x", "name": "Fast"}}})
-    t("editor: a plain entity id is shown as an item", o["ed_string_item"], {"entity": "select.x"})
+    t("editor: a plain entity id is shown as an item", o["ed_string_item"], {"entity": "select.x", "show": True})
     t("editor: an emptied group is removed", o["ed_empty_removed"], {"prefix": "kitchen_refrigerator"})
     t("editor: an unchanged form writes nothing", o["ed_no_change"], 0)
     t("editor: other settings are kept", o["ed_keeps"], {"prefix": "kitchen_refrigerator", "tap_action": 1, "compartments": {"align": "center"}, "show": ["compartments", "ice"], "filter": {"usage": {"name": "W"}}})
+    t("editor: show defaults to on, and follows a hidden item", o["ed_show_defaults"], [False, True, False, True, True])
+    t("editor: show: true is not written, show: false is", o["ed_show_written"], {"defrost_delay": {"show": False}})
+    t("editor: door line and tile switches written the same way", o["ed_door_written"], {"freezer": {"show": False, "show_door": False}})
+    t("editor: an ice maker form shows its state", o["ed_ice_show"], {"switch": "switch.a", "show": False})
+    t("editor: an ice maker turned back on loses show", o["ed_ice_show_dropped"], [{"switch": "switch.a"}])
+    t("editor: an ice maker turned off keeps show: false", o["ed_ice_show_off"], [{"switch": "switch.a", "show": False}])
+    t("editor: an ice maker without show is shown as on", o["ed_ice_show_default"], {"switch": "switch.b", "show": True})
+    t("editor: ice maker form fields", o["ed_ice_form_fields"], ["show", "switch", "status", "name", "icon"])
     t("editor: ice status label", o["ed_ice_label"], {"prefix": "kitchen_refrigerator", "ice": {"status_label": "Now"}})
     t("editor: cleared ice label", o["ed_ice_label_clear"], {"prefix": "kitchen_refrigerator"})
     t("editor: an ice list shows a form per item and survives the label", [o["ed_ice_forms"], o["ed_ice_array_to_object"]], [1, {"items": [{"switch": "switch.a", "status": "sensor.a"}], "status_label": "Q"}])

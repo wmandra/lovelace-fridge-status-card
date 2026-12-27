@@ -18,7 +18,7 @@ refrigerator. Entities that do not exist are left out.
   light features, sound, and alerts. The order of `show` is the order on the card.
 - Entities are found from one `prefix`. Every entity can be replaced.
 - Every item takes a name and an icon: plain text, or a composable name (area,
-  device, entity and text parts).
+  device, entity and text parts). Any item can be hidden with `show: false`.
 - Fridge and freezer tiles with the name next to the icon, and left, center or
   right text alignment.
 - Switches are toggles. Tapping a name, value or status opens more-info.
@@ -93,6 +93,23 @@ Switches are shown as toggles. The other groups show the entity's formatted
 state, so enum values appear as Home Assistant translates them. The door
 sensors, and the defrost, alarm and firmware items, are colored when they are
 open or active.
+
+### Hiding items
+
+Any item takes `show: false`, which hides just that item and leaves the rest of
+its group. A group whose items are all hidden is not drawn.
+
+```yaml
+filter:
+  reset:
+    show: false          # no Reset filter button
+compartments:
+  fridge:
+    show_door: false     # no door line under the fridge temperature
+```
+
+Ice makers found from the prefix cannot be hidden one by one; list the ones you
+want under `ice.items` (see below) and add `show: false` to any you do not.
 
 ### Names and icons
 
@@ -206,7 +223,7 @@ background: false
 
 The editor has a General tab (prefix, background, disable tap actions) and one
 tab for each group. A dot on a tab means the group is shown. Each group tab has a
-Show switch and, for every item, an entity, a name and an icon. The Ice makers
+Show switch and, for every item, its own Show switch, an entity, a name and an icon. The Ice makers
 tab lists the ice makers when you want to change them, with buttons to add one,
 remove one, or go back to finding them from the prefix.
 
