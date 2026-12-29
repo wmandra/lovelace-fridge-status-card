@@ -178,6 +178,7 @@ EVALUATE = """async()=>{
   out.sizes=[mk({prefix:P}).getCardSize(),mk({prefix:P}).getGridOptions()];
   out.stub=[customElements.get('fridge-status-card').getStubConfig({states:base}),customElements.get('fridge-status-card').getStubConfig({states:{}})];
   out.registered=window.customCards.some(c=>c.type==='fridge-status-card');
+  out.preview=(window.customCards.find(c=>c.type==='fridge-status-card')||{}).preview;
 
   // editor
   const HForm=class extends HTMLElement{};
@@ -353,6 +354,7 @@ async def main():
     t("card sizes", [o["sizes"][0], o["sizes"][1]], [6, {"columns": 12, "min_columns": 4}])
     t("stub config finds the prefix", o["stub"], [{"prefix": "kitchen_refrigerator"}, {"prefix": ""}])
     t("registered", o["registered"], True)
+    t("picker preview", o["preview"], True)
     t("editor registered", o["ed_registered"], True)
     t(
         "editor: a tab per group",

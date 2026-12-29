@@ -954,4 +954,5 @@ window.customCards.push({
   type: "fridge-status-card",
   name: "Fridge Status Card",
   description: "A refrigerator in one card: temperatures and doors, the water filter, the ice makers and optional settings, found from one entity prefix.",
+  preview: true,
 });

@@ -26,6 +26,7 @@ refrigerator. Entities that do not exist are left out.
 - A normal `ha-card` that follows your theme, or `background: false` for no
   background at all, to sit inside another panel.
 - Visual editor with a tab for every group.
+- Live preview in the card picker (it finds your fridge by itself).
 
 ## Installation
 
