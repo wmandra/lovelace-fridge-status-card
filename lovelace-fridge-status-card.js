@@ -387,7 +387,7 @@ class FridgeStatusCard extends HTMLElement {
         .sw.off-line, .sw.fixed { cursor: default; }
         .sw.off-line { opacity: 0.4; }
         .fv { font-size: var(--fridge-status-card-filter-size, 18px); color: var(--fridge-status-card-filter-color, var(--primary-color)); }
-        .bar { height: 10px; border-radius: 10px; margin: 8px 0 6px; background: var(--fridge-status-card-bar-background, var(--glass-tile-background, rgba(127, 127, 127, 0.25))); }
+        .bar { height: 10px; border-radius: 10px; margin: 8px 0 6px; background: var(--fridge-status-card-bar-background, var(--ha-color-fill-neutral-normal-resting, rgba(127, 127, 127, 0.25))); }
         .bar i { display: block; height: 100%; border-radius: 10px; background: var(--fridge-status-card-bar-color, var(--fridge-status-card-filter-color, var(--primary-color))); }
         .btn { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--fridge-status-card-secondary-text-color, var(--secondary-text-color)); background: transparent; color: inherit; cursor: pointer; }
         .empty { padding: 12px 0; }

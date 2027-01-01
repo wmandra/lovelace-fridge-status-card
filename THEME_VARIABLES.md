@@ -32,6 +32,6 @@ Set these in a theme (under the theme's name in `themes.yaml`) or with card-mod.
 | `--fridge-status-card-toggle-off-color` | `rgba(127, 127, 127, 0.4)` | Color of a switch that is off. |
 | `--fridge-status-card-filter-color` | `--primary-color` | Color of the filter percentage and the filled part of its bar. |
 | `--fridge-status-card-bar-color` | the filter color | Color of the filled part of the bar, when you want it different from the filter text. |
-| `--fridge-status-card-bar-background` | `--glass-tile-background` if your theme sets it, else `rgba(127, 127, 127, 0.25)` | Color of the bar's track. `--glass-tile-background` is an older variable name that current themes no longer define. |
+| `--fridge-status-card-bar-background` | `--ha-color-fill-neutral-normal-resting`, else `rgba(127, 127, 127, 0.25)` | Color of the bar's track. |
 
 [Back to the README](README.md)

@@ -170,7 +170,7 @@ EVALUATE = """async()=>{
 
   // css variables and defaults
   const css=mk({prefix:P}).shadowRoot.querySelector('style').textContent;
-  out.css=['--fridge-status-card-state-size, 30px','--fridge-status-card-name-size, 15px','--fridge-status-card-status-size, 14px','--fridge-status-card-closed-color, var(--success-color)','--fridge-status-card-open-color, var(--error-color)','--fridge-status-card-toggle-color, var(--primary-color)','--fridge-status-card-secondary-text-color, var(--secondary-text-color)','--fridge-status-card-bar-background, var(--glass-tile-background','--fridge-status-card-padding'].map(s=>css.includes(s));
+  out.css=['--fridge-status-card-state-size, 30px','--fridge-status-card-name-size, 15px','--fridge-status-card-status-size, 14px','--fridge-status-card-closed-color, var(--success-color)','--fridge-status-card-open-color, var(--error-color)','--fridge-status-card-toggle-color, var(--primary-color)','--fridge-status-card-secondary-text-color, var(--secondary-text-color)','--fridge-status-card-bar-background, var(--ha-color-fill-neutral-normal-resting','--fridge-status-card-padding'].map(s=>css.includes(s));
 
   // errors
   const bad2=(cfg)=>{try{document.createElement('fridge-status-card').setConfig(cfg);return 'no error'}catch(er){return er.message}};
