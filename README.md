@@ -185,25 +185,7 @@ ice:
 
 ### Theme variables
 
-| Variable | Default | What it sets |
-| --- | --- | --- |
-| `--fridge-status-card-padding` | `8px 16px` | Space inside the card. |
-| `--fridge-status-card-state-size` | `30px` | Temperature size. |
-| `--fridge-status-card-name-size` | `15px` | Fridge and freezer name size. |
-| `--fridge-status-card-status-size` | `14px` | Door line size. |
-| `--fridge-status-card-row-size` | `14px` | Row and value text size. |
-| `--fridge-status-card-sub-size` | `13px` | The ice "Currently" line size. |
-| `--fridge-status-card-filter-size` | `18px` | Filter percentage size. |
-| `--fridge-status-card-secondary-text-color` | `--secondary-text-color` | Labels and secondary lines. |
-| `--fridge-status-card-divider-color` | `--divider-color` | Lines between groups. |
-| `--fridge-status-card-closed-color` | `--success-color` | Closed doors. |
-| `--fridge-status-card-open-color` | `--error-color` | Open doors. |
-| `--fridge-status-card-warning-color` | `--warning-color` | Active alerts. |
-| `--fridge-status-card-toggle-color` | `--primary-color` | A switch that is on. |
-| `--fridge-status-card-toggle-off-color` | gray | A switch that is off. |
-| `--fridge-status-card-filter-color` | `--primary-color` | Filter percentage and bar. |
-| `--fridge-status-card-bar-color` | the filter color | The filled part of the bar. |
-| `--fridge-status-card-bar-background` | `--glass-tile-background`, then a gray | The bar's track. |
+Sizes, colors and the padding are CSS variables with defaults from your theme. They are listed in [THEME_VARIABLES.md](THEME_VARIABLES.md).
 
 Colors in the options accept a bare theme color name (`red`, `primary`), which
 maps to `var(--<name>-color)`, or any CSS color.
